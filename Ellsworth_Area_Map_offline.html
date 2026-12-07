@@ -690,7 +690,7 @@ button:focus-visible,input:focus-visible,.row:focus-visible{outline:3px solid va
 <style>.top{padding-bottom:10px}.top h1{font-size:clamp(32px,5vw,48px)}.top p{margin:6px 0 0;color:var(--mut);max-width:70ch}</style>
 <header class="band top"><div class="wrap">
 <h1>Ellsworth AFB and 400 miles around it</h1>
-<p>Skiing, hunting, waterfowl areas and fishing out to 400 miles, plus the base, neighborhoods, restaurants, nightlife, parks, hiking, casinos, arenas and history close to home. Tap any symbol for a short fact-only description, a link to its website and the drive time from the main gate.</p>
+<p>Skiing, hunting, waterfowl areas and fishing out to 400 miles, plus the base, neighborhoods, restaurants, nightlife, parks, hiking, casinos, arenas and history close to home. Tap any symbol for a short fact-only description, a link to its website and the drive time from the main gate. The background is satellite imagery; the Satellite / Simple switch on the map changes it.</p>
 </div></header>
 
 <style>
@@ -727,6 +727,22 @@ button:focus-visible,input:focus-visible,.row:focus-visible{outline:3px solid va
 .lf-nb{stroke:#c79100;fill:#ffd54f;fill-opacity:.28}.lf-nb.ap{stroke-dasharray:6 5;fill-opacity:.14}
 .leaflet-control-attribution{background:var(--card)!important;color:var(--mut)!important;font-size:11px}.leaflet-control-attribution a{color:var(--mut)!important}
 .leaflet-bar a{background:var(--card);color:var(--ink);border-color:var(--line)}
+.bsw{display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--line);box-shadow:0 1px 4px #0005}
+.bsw button{min-height:38px;padding:0 12px;border:0;border-radius:0;font-size:14px;background:var(--card);color:var(--ink)}
+.bsw button[aria-pressed=true]{background:var(--mag);color:#fff}
+#map.sat .lf-fs{fill:#8fe06a;fill-opacity:.10;stroke:#b6f29c;stroke-opacity:.6;stroke-width:1px}
+#map.sat .lf-lake{fill-opacity:0}#map.sat .lf-riv{stroke-opacity:.35}
+#map.sat .lf-park{fill-opacity:.06;stroke:#d5f7c2;stroke-opacity:.9}#map.sat .lf-wild{stroke:#d5f7c2}
+#map.sat .lf-cty{stroke:#fff;stroke-opacity:.35}#map.sat .lf-st{stroke:#fff;stroke-opacity:.75}
+#map.sat .lf-road{stroke:#ffe6a0;stroke-opacity:.8}#map.sat .lf-i{stroke:#ffb49c;stroke-opacity:.95}
+#map.sat .lf-ring{stroke:#ffa3dc;stroke-opacity:.9}
+#map.sat .lf-base{fill-opacity:.10;stroke:#a9c6ff}#map.sat .lf-rwy{stroke-opacity:0}
+#map.sat .lf-apz{stroke:#ffa3dc;fill-opacity:.10}#map.sat .lf-nb{fill-opacity:.10}
+#map.sat .town,#map.sat .plab,#map.sat .rlab{color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 0 5px #000}
+#map.sat .plab{color:#dcf8cc}#map.sat .rlab{color:#ffc4ea}
+#map.sat.zhi .lf-road,#map.sat.zhi .lf-i,#map.sat.zhi .lf-riv,#map.sat.zhi .lf-cty{stroke-opacity:0}
+#map.sat.zhi .shield{display:none}
+
 </style>
 <section class="band" style="padding-top:0"><div class="wrap stage">
 <div>
@@ -775,7 +791,8 @@ h2.sec{font-size:32px;margin-bottom:10px}.empty{color:var(--mut)}
 <div><h3>Waterfowl hunting</h3><p>Stationed in South Dakota you hunt as a resident: a combination or small game license, the state Migratory Bird Certification and, from age 16, the Federal Waterfowl (Duck) Stamp. Shooting hours run from a half hour before sunrise to sunset, with nontoxic shot only. Seasons are set each spring; check the current handbook.</p><p>Ellsworth is in the High Plains duck zone (2025 season: 11 October to 15 January). In 2025 a resident-only August Canada goose season (16 to 31 August) covered Meade County south of SD-34 and Pennington County west of the Cheyenne River. State waterfowl refuges, including Shadehill Reservoir and stretches of Lake Oahe and Lake Sharpe, are closed to waterfowl hunting. Federal waterfowl production areas are open under state rules. Outside South Dakota you need that state's nonresident license.</p></div>
 <div><h3>Distances and drive times</h3><p>Rings show 25, 50, 100, 200, 300 and 400 miles in a straight line from the main gate. Drive times use the fastest summer road route with no traffic, weather or closures. In winter, Yellowstone's interior roads and the Beartooth Highway close, and mountain passes can be slow. Check 511 for each state.</p></div>
 <div><h3>Runway safety zones and neighborhoods</h3><p>The magenta boxes are standard Air Force sizes off each end of runway 13/31, not the official map; noise zones aren't shown. Get the AICUZ map from the Housing Office, 605-385-2570. The dashed rural Box Elder area is an approximate outline.</p></div>
-<div><h3>Sources</h3><p>Places located with OpenStreetMap and the U.S. Census Bureau geocoder, Dec 2026. Roads, parks, lakes, state, county and town lines from Census TIGER/Line 2024 and Natural Earth. Public forest and grassland from the U.S. Forest Service. Drive times from OSRM on OpenStreetMap data. Restaurants and nightlife were checked in Dec 2026 against the Visit Rapid City and Black Hills &amp; Badlands directories and each place's own site. Waterfowl areas come from the U.S. Fish and Wildlife Service, South Dakota Game, Fish and Parks, Wyoming Game and Fish and Nebraska Game and Parks.</p></div>
+<div><h3>Satellite view</h3><p>The map opens on Esri satellite imagery. Zoom in to see buildings, stock ponds and two-track roads; the drawn roads and county lines hide at close zoom so they don't cover the photo. Photo dates vary by place: the Rapid City and Box Elder images checked in December 2026 were taken in 2025.</p><p>If Esri imagery can't load, the map switches to USGS aerial photos, which stop sharpening at about street level, and then to the simple drawing. The Simple button always brings the drawing back. Satellite needs an internet connection.</p></div>
+<div><h3>Sources</h3><p>Places located with OpenStreetMap and the U.S. Census Bureau geocoder, Dec 2026. Roads, parks, lakes, state, county and town lines from Census TIGER/Line 2024 and Natural Earth. Public forest and grassland from the U.S. Forest Service. Drive times from OSRM on OpenStreetMap data. Restaurants and nightlife were checked in Dec 2026 against the Visit Rapid City and Black Hills &amp; Badlands directories and each place's own site. Waterfowl areas come from the U.S. Fish and Wildlife Service, South Dakota Game, Fish and Parks, Wyoming Game and Fish and Nebraska Game and Parks. Satellite imagery: Esri World Imagery (Esri, Vantor, Earthstar Geographics, and the GIS User Community), with USGS The National Map as backup.</p></div>
 </div>
 </div></section>
 
@@ -831,6 +848,31 @@ const web=(u,l)=>u?`<a class="web" href="${esc(u)}" target="_blank" rel="noopene
 const pop=(code,name,body,extra,u,l,hasLink)=>`<div class="pp"><span class="code">${esc(code)}</span><b>${esc(name)}</b><p class="ds">${esc(body)}</p>${extra}${hasLink?web(u,l):""}</div>`;
 const store=k=>{try{return JSON.parse(localStorage.getItem("ellmap2")||"{}")}catch(e){return{}}};
 function setVis(k,on){const s=store();s[k]=on;try{localStorage.setItem("ellmap2",JSON.stringify(s))}catch(e){}on?groups[k].addTo(map):map.removeLayer(groups[k])}
+// Satellite background. ESRI_KEY is an ArcGIS Location Platform API key (expires within a year of 7 Dec 2026): replace the value below when it lapses.
+const ESRI_KEY="AAPTai5h0cjbmOMuHAw41xnNwLQ..z5Z-LJ-6NRrIw56pmCAaM2FodPBMcuYjWNBXiI_p6DHBYC9EiR2xyYD6fVMPhbGKrCHK0adJbFMCmd68pcrablO99vg-DyzQxMMzGce1DFse6QOjjZ9CUkjoJj6sQAI-PXbb3jXTapw0wve2YEhI9_UlZjcXbQQadmrY0GBcLPAAxbMJWodY4Cs6bQM35v6N0hFV0LQpdUZ3u-STFiovlUKx1f9NE6cHjckG5qA0kzmhpVhgwSxphLHjAT1_ddKxfBBn";
+const BASES=[
+ ()=>L.tileLayer("https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token="+ESRI_KEY,{maxNativeZoom:19,maxZoom:20,attribution:'Powered by <a href="https://www.esri.com">Esri</a> · Imagery: Esri, Vantor, Earthstar Geographics, and the GIS User Community'}),
+ ()=>L.tileLayer("https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}",{maxNativeZoom:16,maxZoom:20,attribution:"Imagery: USGS The National Map (USDA NAIP)"})];
+const mapEl=document.getElementById("map");let baseLayer=null;
+const syncBase=b=>document.querySelectorAll(".bsw button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.b===b)));
+function showSat(i){
+  if(baseLayer){map.removeLayer(baseLayer);baseLayer=null}
+  if(i>=BASES.length){mapEl.classList.remove("sat");mapEl.dataset.base="simple";syncBase("simple");return}
+  let ok=0,bad=0;const lyr=BASES[i]();
+  lyr.on("tileload",()=>{ok++});
+  lyr.on("tileerror",()=>{bad++;if(lyr===baseLayer&&ok===0&&bad>=4)showSat(i+1)});
+  baseLayer=lyr.addTo(map);mapEl.classList.add("sat");mapEl.dataset.base=i?"usgs":"esri";syncBase("sat");
+}
+function setBase(b,save){
+  if(b==="sat")showSat(0);else{if(baseLayer){map.removeLayer(baseLayer);baseLayer=null}mapEl.classList.remove("sat");mapEl.dataset.base="simple";syncBase("simple")}
+  if(save){const s=store();s.base=b;try{localStorage.setItem("ellmap2",JSON.stringify(s))}catch(e){}}
+}
+map.setMaxZoom(20);
+map.addControl(new (L.Control.extend({options:{position:"topright"},onAdd(){const d=L.DomUtil.create("div","bsw");d.setAttribute("role","group");d.setAttribute("aria-label","Map background");
+  d.innerHTML='<button type="button" data-b="sat">Satellite</button><button type="button" data-b="simple">Simple</button>';L.DomEvent.disableClickPropagation(d);
+  d.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setBase(b.dataset.b,true)});return d}}))());
+const zhi=()=>mapEl.classList.toggle("zhi",map.getZoom()>=13.5);map.on("zoomend",zhi);zhi();
+setBase(store().base==="simple"?"simple":"sat",false);
 const lab=(ll,html)=>L.marker(ll,{pane:"lab",interactive:false,icon:L.divIcon({className:"",html,iconSize:null})});
 Promise.resolve([GEOM,PTS,WIDE]).then(([G,P,W])=>{
   W.fs.forEach(p=>L.polygon(p,{pane:"fs",className:"lf-fs",interactive:false}).addTo(groups.fs));

@@ -16,4 +16,8 @@ The live map publishes from the **`gh-pages`** branch. Make edits on that branch
 - On the GitHub website: switch to the `gh-pages` branch, open the file, click the pencil icon, make the change, then **Commit changes**.
 - In the GitHub phone app: switch to the `gh-pages` branch, tap **Browse code**, open the file, then choose **Edit File** from the menu at the top right.
 
+## Satellite background
+
+The map opens on Esri World Imagery. It uses an ArcGIS Location Platform API key stored in `index.html` on the line that starts `const ESRI_KEY=`. Esri keys last at most one year; this one was created on 7 December 2026. To renew, create a new key at https://location.arcgis.com/ (privileges: Location services > Basemaps; referrer: `https://carsten17.github.io`) and paste it over the old value. If the key lapses, the map falls back to USGS imagery, then to the simple drawing.
+
 `Ellsworth_Area_Map_offline.html` is a single-file copy that works with no internet. It is a snapshot and does not update with edits.
