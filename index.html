@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ellsworth Area Map</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical field reference for a family PCS move; calm, exact.
+   IDEA: an aviation sectional chart centred on Ellsworth: range rings, magenta runway zones, highway shields, public land tinted.
+   PICTURE: the live map itself: 260 numbered places across 14 categories out to a 400-mile ring, skiing, hunting and fishing first.
+   COLOUR and TYPE: prairie sage land, forest-land green, lake blue, highway brown, sectional magenta; Barlow Condensed + Barlow.
+   LAYOUT: modest title, map first with presets, legend toggles beside or under it, then a searchable place list and notes. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ec,#141816);--ink:light-dark(#1e2420,#e7ebe6);--mut:light-dark(#5b645d,#a3ada5);--land:light-dark(#ebecdf,#1c221e);--line:light-dark(#d6d9cc,#2c342f);--card:light-dark(#fffefa,#1b201d);--water:light-dark(#9ec8e6,#27506f);--road:light-dark(#8a7660,#9a8a76);--intr:light-dark(#9c3b2b,#d4705c);--park:light-dark(#a9cc92,#2f4f38);--parkl:light-dark(#3f6b2e,#8fc07a);--fs:light-dark(#cfe0bd,#22302a);--mag:light-dark(#b0237e,#e06ab4);--baseF:light-dark(#c9d7ee,#25344d);--baseS:light-dark(#2b56a8,#7fa4e8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px)}.wrap{max-width:1240px;margin:0 auto}
+button,input[type=search]{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{cursor:pointer}input[type=search]{font-weight:400;font-size:16px;width:100%;max-width:420px}
+button:focus-visible,input:focus-visible,.row:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>.top{padding-bottom:10px}.top h1{font-size:clamp(32px,5vw,48px)}.top p{margin:6px 0 0;color:var(--mut);max-width:70ch}</style>
+<header class="band top"><div class="wrap">
+<h1>Ellsworth AFB and 400 miles around it</h1>
+<p>Skiing, hunting and fishing out to 400 miles, plus the base, neighborhoods, food, parks, hiking, casinos, arenas and history close to home. Tap any symbol for a short fact-only description, a link to its website and the drive time from the main gate.</p>
+</div></header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}
+#map{height:min(76vh,780px);min-height:460px;border-radius:14px;border:1px solid var(--line);background:var(--land)}
+.leaflet-container{background:var(--land);font-family:Barlow,sans-serif}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;align-items:center}.presets .pl{font:700 14px "Barlow Condensed",sans-serif;color:var(--mut);width:100%;margin-top:4px}
+.presets .top{border:2px solid var(--mag);color:var(--mag)}
+.legend{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;align-self:start}
+.legend h2{font-size:22px}.lhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.lhead div{display:flex;gap:6px}.lhead button{min-height:36px;padding:0 10px;font-size:14px}
+.lg{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;border-bottom:1px solid var(--line)}
+.lg input{width:20px;height:20px;accent-color:var(--mag);flex:none}.lg .t{flex:1;line-height:1.2}.lg .k{color:var(--mut);font-size:14px}
+.lsub{font:700 13px "Barlow Condensed",sans-serif;color:var(--mut);margin:10px 0 0;text-transform:none}
+.sym{display:block;flex:none}.small{font-size:13px;color:var(--mut);margin:8px 0 0}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}#map{height:70vh}#lg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}}
+@media(max-width:600px){#lg{grid-template-columns:minmax(0,1fr)}}
+.mk{display:grid;place-items:center}.mk svg{overflow:visible}
+.town{font:600 13px "Barlow Condensed",sans-serif;color:var(--ink);white-space:nowrap;text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 3px var(--land)}
+.town.big{font-size:16px}.plab{font:italic 500 12px Barlow,sans-serif;color:var(--parkl);white-space:nowrap;text-shadow:0 0 3px var(--land),0 0 3px var(--land)}
+.rlab{font:700 12px "Barlow Condensed",sans-serif;color:var(--mag);white-space:nowrap;text-shadow:0 0 3px var(--land),0 0 3px var(--land)}
+.shield{font:700 11px "Barlow Condensed",sans-serif;color:#fff;background:var(--road);border-radius:4px;padding:1px 5px;white-space:nowrap;border:1px solid #fff8}
+.shield.i{background:#1f4fa3;border-radius:6px 6px 10px 10px}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink)}
+.leaflet-popup-content{margin:12px 14px;font-size:15px;line-height:1.45}
+.pp b{font:700 18px "Barlow Condensed",sans-serif;display:block}.pp .ds{margin:4px 0 8px}.pp a.web{display:inline-block;margin-top:8px;padding:6px 10px;border-radius:6px;background:var(--acc,#2b56a8);color:#fff;font-weight:700;text-decoration:none}.pp a.web:hover{filter:brightness(1.1)}.pp .noweb{margin-top:6px;font-style:italic}.row a.rl{display:inline-block;margin-top:2px;font-size:14px;font-weight:600;color:var(--acc,#2b56a8)}.pp .code{font-weight:700}.pp .m{color:var(--mut);font-size:14px}
+.lf-cty{stroke:var(--line);stroke-dasharray:4 4;fill:none}.lf-st{stroke:var(--mut);stroke-opacity:.55;fill:none}.lf-riv{stroke:var(--water);fill:none}.lf-lake{fill:var(--water);stroke:none}
+.lf-fs{fill:var(--fs);fill-opacity:.9;stroke:none}.lf-wild{fill:none;stroke:var(--parkl);stroke-dasharray:2 3}
+.lf-road{stroke:var(--road);fill:none}.lf-i{stroke:var(--intr);fill:none}
+.lf-park{fill:var(--park);fill-opacity:.6;stroke:var(--parkl);stroke-opacity:.6}
+.lf-ring{stroke:var(--mag);fill:none;stroke-dasharray:8 6;stroke-opacity:.7}
+.lf-base{fill:var(--baseF);fill-opacity:.7;stroke:var(--baseS)}.lf-rwy{stroke:var(--baseS);fill:none}
+.lf-apz{stroke:var(--mag);fill:var(--mag);fill-opacity:.14;stroke-dasharray:5 3}
+.lf-nb{stroke:#c79100;fill:#ffd54f;fill-opacity:.28}.lf-nb.ap{stroke-dasharray:6 5;fill-opacity:.14}
+.leaflet-control-attribution{background:var(--card)!important;color:var(--mut)!important;font-size:11px}.leaflet-control-attribution a{color:var(--mut)!important}
+.leaflet-bar a{background:var(--card);color:var(--ink);border-color:var(--line)}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap stage">
+<div>
+<div id="map" role="region" aria-label="Interactive map of the area within 100 miles of Ellsworth AFB"></div>
+<div class="presets" id="presets">
+<button class="top" data-v="top">Show skiing, hunting and fishing only</button><button data-v="everything">Show everything</button>
+<span class="pl">Near the base</span>
+<button data-v="base">Base and Box Elder</button><button data-v="rc">Rapid City</button><button data-v="north">Deadwood and Spearfish</button><button data-v="south">Custer and Rushmore</button><button data-v="bad">Badlands</button><button data-v="all">100-mile area</button>
+<span class="pl">Farther out</span>
+<button data-v="co">Colorado ski country</button><button data-v="jh">Jackson and Yellowstone</button><button data-v="bh">Bighorns and Cody</button><button data-v="mo">Missouri River lakes</button><button data-v="nd">North Dakota</button><button data-v="w400">400-mile area</button>
+</div>
+</div>
+<aside class="legend" aria-label="Legend">
+<div class="lhead"><h2>Legend</h2><div><button id="allOn">All on</button><button id="allOff">All off</button></div></div>
+<div id="lg"></div>
+<p class="small">First number = category, second = place. Within a category, places run from nearest to farthest by drive time from the main gate.</p>
+</aside>
+</div></section>
+
+<style>
+.list{columns:2 360px;column-gap:28px;margin-top:14px}.grp{break-inside:avoid;margin:0 0 22px}
+.grp h3{font-size:24px;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 4px;border-top:1px solid var(--line);cursor:pointer;border-radius:6px}
+.row:hover{background:var(--card)}.row .no{font:700 16px "Barlow Condensed",sans-serif}
+.row .nm{font-weight:600}.row .nt{display:block;color:var(--mut);font-size:14px}
+.row .dt{font:600 15px "Barlow Condensed",sans-serif;white-space:nowrap;text-align:right}
+h2.sec{font-size:32px;margin-bottom:10px}.empty{color:var(--mut)}
+</style>
+<section class="band"><div class="wrap">
+<h2 class="sec">Every place on the map</h2>
+<input type="search" id="q" placeholder="Search places, towns or notes" aria-label="Search places">
+<div class="list" id="list"></div>
+</div></section>
+
+<style>
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.notes div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.notes h3{font-size:22px;margin-bottom:6px}.notes p{margin:0 0 8px;font-size:15px}
+</style>
+<section class="band"><div class="wrap">
+<h2 class="sec">What the map can and can't tell you</h2>
+<div class="notes">
+<div><h3>Licenses outside South Dakota</h3><p>As active duty stationed in South Dakota you buy resident hunting and fishing licenses there. In Wyoming, Montana, North Dakota, Nebraska, Colorado and Minnesota you buy nonresident licenses, and many big-game tags go by draw with spring deadlines. Yellowstone fishing needs a park permit instead of a state license.</p><p>Wyoming requires nonresidents to hire a guide (or go with a qualified resident) to hunt big game in designated wilderness.</p></div>
+<div><h3>Public land</h3><p>Light green is national forest and national grassland land (Forest Service data): public, and generally open to hunting in season. Wildlife refuges allow hunting only in set areas and seasons. BLM land, state land, walk-in areas and closures aren't shaded, so check each state's hunting maps before you go.</p></div>
+<div><h3>Skiing</h3><p>Ski areas on the map were checked in December 2026. Huff Hills' long-term future is uncertain, and Sleeping Giant did not open in 2025–26: check both before going. Vail Resorts' Epic Military Pass covers active duty and dependents at Vail, Beaver Creek, Breckenridge and Keystone. Colorado resorts are 6–11 hours away, so most are trip destinations, not day trips.</p></div>
+<div><h3>Distances and drive times</h3><p>Rings show 25, 50, 100, 200, 300 and 400 miles in a straight line from the main gate. Drive times use the fastest summer road route with no traffic, weather or closures. In winter, Yellowstone's interior roads and the Beartooth Highway close, and mountain passes can be slow. Check 511 for each state.</p></div>
+<div><h3>Runway safety zones and neighborhoods</h3><p>The magenta boxes are standard Air Force sizes off each end of runway 13/31, not the official map; noise zones aren't shown. Get the AICUZ map from the Housing Office, 605-385-2570. The dashed rural Box Elder area is an approximate outline.</p></div>
+<div><h3>Sources</h3><p>Places located with OpenStreetMap and the U.S. Census Bureau geocoder, Dec 2026. Roads, parks, lakes, state, county and town lines from Census TIGER/Line 2024 and Natural Earth. Public forest and grassland from the U.S. Forest Service. Drive times from OSRM on OpenStreetMap data.</p></div>
+</div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const CATS={1:{n:"Base and travel",c:"#2b56a8",s:"square"},2:{n:"Medical and emergency",c:"#d32f2f",s:"cross"},3:{n:"Neighborhoods",c:"#c79100",s:"hex"},4:{n:"Restaurants",c:"#e8650a",s:"diamond"},5:{n:"Nightlife",c:"#7b3fbf",s:"star"},6:{n:"Parks and scenic drives",c:"#2e7d32",s:"tri"},7:{n:"Sights and kids",c:"#8d5a2b",s:"circle"},8:{n:"Hiking",c:"#00796b",s:"pent"},9:{n:"Fishing and lakes",c:"#1e88e5",s:"drop"},10:{n:"Hunting and public land",c:"#6b7a1a",s:"invtri"},11:{n:"Skiing and winter",c:"#0097a7",s:"oct"},12:{n:"Casinos",c:"#c2185b",s:"square"},13:{n:"Arenas and sports",c:"#455a64",s:"circle"},14:{n:"History and museums",c:"#7b1f2b",s:"shield"}};
+const NB=[
+{i:1,n:"Box Elder (town)",k:"Box Elder",note:"Fenced town yards ~$1,950–$2,150. Minutes to the gate. Douglas schools. City water tested clean for PFAS. Parts sit in today's noise band.",cm:"0–5 min",d:"A city that grew up around the base's main gate, in Pennington and Meade counties. Fenced town yards rent for about $1,950 to $2,150. Douglas School District. City water has tested clean for PFAS. Parts of town lie in today's aircraft noise band.",u:"https://www.boxelder.us/",ul:"City of Box Elder"},
+{i:2,n:"Rural Box Elder (approximate)",k:"rural",note:"Houses on 5–12 acres; rents seen $2,295–$3,000. Private wells near the base need a PFAS answer. Gravel roads plowed after paved. School district: Douglas or New Underwood.",cm:"10–15 min",d:"Unincorporated land around Box Elder (outline is approximate). Houses on 5 to 12 acres; rents seen from $2,295 to $3,000. Private wells near the base need a PFAS answer. Gravel roads are plowed after paved ones. Schools: Douglas or New Underwood districts.",u:"https://www.dsdk12.net/",ul:"Douglas School District"},
+{i:3,n:"Rapid Valley / east Rapid City edge",k:"Rapid Valley",note:"Occasional 2–3 acre horse properties; one listed at $1,800. Closer to stores, the hospital and the 24-hour vet. Creek flood history.",cm:"15–20 min",d:"An unincorporated community along Rapid Creek on Rapid City's east edge, served by Rapid City Area Schools. Occasional 2 to 3 acre horse properties, one listed at $1,800. Closer to stores, the hospital and the 24-hour vet. The creek has a flood history.",u:"https://www.rcas.org/",ul:"Rapid City Area Schools"},
+{i:4,n:"New Underwood",k:"New Underwood",note:"Small town with its own school district (51-3); it covers some rural Box Elder acreage.",cm:"~20 min",d:"A small town about 20 minutes east of the gate with its own school district (51-3): an elementary, junior high and high school at one address. The district covers some rural Box Elder acreage.",u:"https://www.newunderwood.k12.sd.us/",ul:"New Underwood School District"},
+{i:5,n:"Black Hawk",k:"Blackhawk",note:"Meade County. More forest, snow and wildfire risk; no zoning near the base in Meade County.",cm:"20–30 min",d:"An unincorporated community in Meade County along I-90 northwest of Rapid City. More forest, more snow and higher wildfire risk; Meade County has no zoning near the base.",u:"https://www.meadecounty.org/",ul:"Meade County"},
+{i:6,n:"Summerset",k:"Summerset",note:"Meade County, along I-90. Meade School District.",cm:"20–30 min",d:"A city in Meade County along I-90, incorporated in 2005; 2,972 people in 2020. Meade School District.",u:"https://summerset.us/",ul:"City of Summerset"},
+{i:7,n:"Piedmont",k:"Piedmont",note:"Scenic acreage, mostly for sale; rentals scarce. Wildfire, deeper snow, mountain lions.",cm:"20–35 min",d:"A town in Meade County at the foothills along I-90. Scenic acreage, mostly for sale; rentals are scarce. Wildfire risk, deeper snow and mountain lions.",u:"https://www.meadecounty.org/",ul:"Meade County"}];
+const VIEWS={base:[[44.095,-103.16],[44.19,-102.99]],rc:[[44.03,-103.31],[44.13,-103.14]],north:[[44.3,-103.95],[44.52,-103.36]],south:[[43.7,-103.7],[43.98,-103.3]],bad:[[43.68,-102.45],[44.02,-101.85]],all:[[42.66,-105.1],[45.6,-101.05]],co:[[39.05,-107.45],[40.9,-105.2]],jh:[[43.3,-111.2],[44.95,-109.6]],bh:[[43.9,-109.7],[45.5,-106.6]],mo:[[43.3,-101.7],[46.1,-98.6]],nd:[[46.1,-104.4],[49.05,-96.7]],w400:[[38.3,-112.3],[50.0,-93.9]]};
+const fmt=m=>m<60?m+" min":Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const poly=(n,h,r0,rot,sq)=>{const p=[];for(let k=0;k<n;k++){const a=rot+2*Math.PI*k/n;p.push((h+r0*Math.cos(a)).toFixed(1)+","+(h+r0*Math.sin(a)*(sq||1)).toFixed(1))}return p.join(" ")};
+function shape(s,c,label,sz){
+  const h=sz/2,st=`fill="${c}" stroke="#fff" stroke-width="1.6"`;let g="",ty=h+1;
+  if(s==="square")g=`<rect x="2" y="2" width="${sz-4}" height="${sz-4}" rx="3" ${st}/>`;
+  else if(s==="circle")g=`<circle cx="${h}" cy="${h}" r="${h-2}" ${st}/>`;
+  else if(s==="diamond")g=`<polygon points="${h},1 ${sz-1},${h} ${h},${sz-1} 1,${h}" ${st}/>`;
+  else if(s==="tri"){g=`<polygon points="${h},1 ${sz-1},${sz-2} 1,${sz-2}" ${st}/>`;ty=h+4}
+  else if(s==="invtri"){g=`<polygon points="1,2 ${sz-1},2 ${h},${sz-1}" ${st}/>`;ty=h-3}
+  else if(s==="hex")g=`<polygon points="${poly(6,h,h-1.5,0)}" ${st}/>`;
+  else if(s==="pent"){g=`<polygon points="${poly(5,h,h-1,-Math.PI/2)}" ${st}/>`;ty=h+2}
+  else if(s==="oct")g=`<polygon points="${poly(8,h,h-1,Math.PI/8)}" ${st}/>`;
+  else if(s==="drop"){g=`<path d="M${h} 1 C${h+6} ${h-3} ${sz-2} ${h+1} ${sz-2} ${h+3} A${h-2} ${h-2} 0 0 1 2 ${h+3} C2 ${h+1} ${h-6} ${h-3} ${h} 1Z" ${st}/>`;ty=h+3}
+  else if(s==="shield"){g=`<path d="M2 2 H${sz-2} V${h} C${sz-2} ${sz-6} ${h+4} ${sz-2} ${h} ${sz-1} C${h-4} ${sz-2} 2 ${sz-6} 2 ${h} Z" ${st}/>`;ty=h}
+  else if(s==="cross"){const a=sz*.3,b=sz-a;g=`<polygon points="${a},1 ${b},1 ${b},${a} ${sz-1},${a} ${sz-1},${b} ${b},${b} ${b},${sz-1} ${a},${sz-1} ${a},${b} 1,${b} 1,${a} ${a},${a}" ${st}/>`}
+  else if(s==="star"){const p=[];for(let k=0;k<10;k++){const r=k%2?h*.48:h-1,a=-Math.PI/2+Math.PI/5*k;p.push((h+r*Math.cos(a)).toFixed(1)+","+(h+r*Math.sin(a)+1).toFixed(1))}g=`<polygon points="${p.join(" ")}" ${st}/>`}
+  const t=label?`<text x="${h}" y="${ty}" text-anchor="middle" dominant-baseline="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="${String(label).length>1?10.5:12}" fill="#fff">${esc(label)}</text>`:"";
+  return `<svg class="sym" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true">${g}${t}</svg>`;
+}
+const big=c=>["star","tri","invtri","pent","drop","shield"].includes(CATS[c].s);
+const icon=(c,i)=>{const C=CATS[c],sz=big(c)?30:26;return L.divIcon({className:"mk",html:shape(C.s,C.c,String(i),sz),iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],popupAnchor:[0,-sz/2]})};
+const map=L.map("map",{zoomSnap:.25}).fitBounds(VIEWS.w400);
+map.attributionControl.setPrefix(false).addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, U.S. Census Bureau, USDA Forest Service, Natural Earth');
+["fs","cty","park","water","road","ring","nb","base","apz","lab"].forEach((n,k)=>{map.createPane(n).style.zIndex=250+k*10});
+map.getPane("lab").style.pointerEvents="none";
+const groups={};for(const c in CATS)groups[c]=L.layerGroup();["apz","fs","rings"].forEach(k=>groups[k]=L.layerGroup());
+const markers={};
+const web=(u,l)=>u?`<a class="web" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l||"Website")} ↗</a>`:`<div class="m noweb">No official website found.</div>`;
+const pop=(code,name,body,extra,u,l,hasLink)=>`<div class="pp"><span class="code">${esc(code)}</span><b>${esc(name)}</b><p class="ds">${esc(body)}</p>${extra}${hasLink?web(u,l):""}</div>`;
+const store=k=>{try{return JSON.parse(localStorage.getItem("ellmap2")||"{}")}catch(e){return{}}};
+function setVis(k,on){const s=store();s[k]=on;try{localStorage.setItem("ellmap2",JSON.stringify(s))}catch(e){}on?groups[k].addTo(map):map.removeLayer(groups[k])}
+const lab=(ll,html)=>L.marker(ll,{pane:"lab",interactive:false,icon:L.divIcon({className:"",html,iconSize:null})});
+Promise.all([fetch("data/geom.json").then(r=>r.json()),fetch("data/points.json").then(r=>r.json()),fetch("data/wide.json").then(r=>r.json())]).then(([G,P,W])=>{
+  W.fs.forEach(p=>L.polygon(p,{pane:"fs",className:"lf-fs",interactive:false}).addTo(groups.fs));
+  W.states.forEach(s=>L.polyline(s.b,{pane:"cty",className:"lf-st",weight:1.6,interactive:false}).addTo(map));
+  W.rivers.forEach(r=>L.polyline(r.l,{pane:"water",className:"lf-riv",weight:1.3,interactive:false}).addTo(map));
+  W.lakes.forEach(l=>L.polygon(l.p,{pane:"water",className:"lf-lake",interactive:false}).addTo(map));
+  W.nparks.forEach(p=>{if(/Badlands|Wind Cave/.test(p.n))return;const pg=L.polygon(p.p,{pane:"park",className:"lf-park",weight:1}).bindTooltip(p.n,{sticky:true}).addTo(map);lab(pg.getBounds().getCenter(),`<span class="plab">${esc(p.n)}</span>`).addTo(map)});
+  W.iroads.forEach(r=>{let best=null,bl=0;r.l.forEach(seg=>{L.polyline(seg,{pane:"road",className:"lf-i",weight:2.6,interactive:false}).addTo(map);if(seg.length>bl){bl=seg.length;best=seg}});if(best&&r.n!=="I-90")lab(best[Math.floor(best.length/2)],`<span class="shield i">${esc(r.n)}</span>`).addTo(map)});
+  Object.entries(W.rings).forEach(([m,ring])=>{if(m==="100")return;L.polyline(ring,{pane:"ring",className:"lf-ring",weight:1.5,interactive:false}).addTo(groups.rings);lab(ring[0],`<span class="rlab">${m} mi</span>`).addTo(groups.rings)});
+  W.cities.forEach(t=>lab(t.c,`<span class="town big">${esc(t.n)}</span>`).addTo(map));
+  G.fs.forEach(p=>L.polygon(p,{pane:"fs",className:"lf-fs",interactive:false}).addTo(groups.fs));
+  G.wild.forEach(w=>L.polygon(w.p,{pane:"park",className:"lf-wild",weight:1.2}).bindTooltip(w.n,{sticky:true}).addTo(groups.fs));
+  G.counties.forEach(c=>L.polyline(c.b,{pane:"cty",className:"lf-cty",weight:1,interactive:false}).addTo(map));
+  G.lakes.forEach(l=>L.polygon(l.p,{pane:"water",className:"lf-lake",interactive:false}).addTo(map));
+  G.parks.forEach(p=>{const pg=L.polygon(p.p,{pane:"park",className:"lf-park",weight:1}).bindTooltip(p.n,{sticky:true}).addTo(map);lab(pg.getBounds().getCenter(),`<span class="plab">${esc(p.n)}</span>`).addTo(map)});
+  G.roads.forEach(r=>{const isI=r.n.startsWith("I-");let best=null,bl=0;
+    r.l.forEach(seg=>{L.polyline(seg,{pane:"road",className:isI?"lf-i":"lf-road",weight:isI?3.2:1.6,interactive:false}).addTo(map);if(seg.length>bl){bl=seg.length;best=seg}});
+    if(best)lab(best[Math.floor(best.length/2)],`<span class="shield${isI?" i":""}">${esc(r.n)}</span>`).addTo(map)});
+  Object.entries(G.rings).forEach(([m,ring])=>{L.polyline(ring,{pane:"ring",className:"lf-ring",weight:1.5,interactive:false}).addTo(groups.rings);lab(ring[0],`<span class="rlab">${m} mi</span>`).addTo(groups.rings)});
+  groups.rings.addTo(map);
+  G.towns.forEach(t=>lab(t.c,`<span class="town${t.big?" big":""}">${esc(t.n)}</span>`).addTo(map));
+  L.polygon(G.base,{pane:"base",className:"lf-base",weight:1.5}).bindTooltip("Ellsworth AFB").addTo(groups[1]);
+  L.polyline(G.runway,{pane:"base",className:"lf-rwy",weight:6,lineCap:"butt"}).bindTooltip("Runway 13/31 (~13,450 ft)").addTo(groups[1]);
+  G.apz.forEach(z=>L.polygon(z.p,{pane:"apz",className:"lf-apz",weight:1.2}).bindPopup(pop("Runway safety zone",z.n,"Standard size drawn off the runway end. Not the official map; ask the Housing Office (605-385-2570) for the AICUZ map.","")).addTo(groups.apz));
+  NB.forEach(n=>{const pl=n.k==="rural"?G.rural:G.places[n.k];if(!pl)return;
+    const lay=L.polygon(pl,{pane:"nb",className:"lf-nb"+(n.k==="rural"?" ap":""),weight:1.5});
+    const html=pop("3."+n.i,n.n,n.d||n.note,`<div class="m">Commute to the gate: ${esc(n.cm)}</div>`,n.u,n.ul,true);
+    lay.bindPopup(html).addTo(groups[3]);markers["3."+n.i]=L.marker(lay.getBounds().getCenter(),{icon:icon(3,n.i)}).bindPopup(html).addTo(groups[3])});
+  P.forEach(p=>{const code=p.c+"."+p.i;
+    const dt=p.d?`<div class="m">From the main gate: ${fmt(p.d[0])} by road (${p.d[1]} mi)</div>`:`<div class="m">No road: hike ~7 mi round trip from Sylvan Lake</div>`;
+    const ex=`<div class="m">${esc(p.a)}${p.ph?" · "+esc(p.ph):""}</div>${dt}`;
+    markers[code]=L.marker(p.ll,{icon:icon(p.c,p.i),title:code+" "+p.n,riseOnHover:true}).bindPopup(pop(code,p.n,p.desc||p.note,ex,p.url,p.ul,true),{maxWidth:330}).addTo(groups[p.c])});
+  const vis=store(),lg=document.getElementById("lg");
+  const row=(k,symbol,name,n)=>`<label class="lg"><input type="checkbox" data-k="${k}" ${vis[k]===false?"":"checked"}>${symbol}<span class="t">${esc(name)}</span><span class="k">${n}</span></label>`;
+  let html=Object.entries(CATS).map(([k,C])=>row(k,shape(C.s,C.c,k,big(k)?28:26),C.n,k==="3"?NB.length:P.filter(p=>String(p.c)===k).length)).join("");
+  html+=row("fs",`<svg class="sym" width="26" height="26" aria-hidden="true"><rect x="2" y="5" width="22" height="16" rx="3" fill="#a9cc92" stroke="#3f6b2e"/></svg>`,"Public forest and grassland","");
+  html+=row("apz",`<svg class="sym" width="26" height="26" aria-hidden="true"><rect x="3" y="6" width="20" height="14" fill="#b0237e" fill-opacity=".2" stroke="#b0237e" stroke-dasharray="4 2"/></svg>`,"Runway safety zones","6");
+  lg.innerHTML=html;
+  const boxes=[...lg.querySelectorAll("input")];
+  boxes.forEach(b=>{setVis(b.dataset.k,b.checked);b.addEventListener("change",()=>{setVis(b.dataset.k,b.checked);render()})});
+  const all=on=>{boxes.forEach(b=>{if(/^\d+$/.test(b.dataset.k)){b.checked=on;setVis(b.dataset.k,on)}});render()};
+  const only=keys=>{boxes.forEach(b=>{if(/^\d+$/.test(b.dataset.k)||b.dataset.k==="fs"){const on=keys.includes(b.dataset.k);b.checked=on;setVis(b.dataset.k,on)}});render()};
+  window.__only=only;window.__all=all;
+  document.getElementById("allOn").addEventListener("click",()=>all(true));document.getElementById("allOff").addEventListener("click",()=>all(false));
+  const items=Object.keys(CATS).flatMap(k=>k==="3"?NB.map(n=>({k,code:"3."+n.i,n:n.n,note:n.note,dt:n.cm,u:n.u,ul:n.ul,s:n.d||""})):P.filter(p=>String(p.c)===k).map(p=>({k,code:p.c+"."+p.i,n:p.n,note:p.note+" "+p.a,dt:p.d?fmt(p.d[0]):"hike",u:p.url,ul:p.ul,s:p.desc||""})));
+  const list=document.getElementById("list"),q=document.getElementById("q");
+  function render(){const t=q.value.trim().toLowerCase();
+    const out=Object.entries(CATS).map(([k,C])=>{const on=lg.querySelector(`input[data-k="${k}"]`);if(on&&!on.checked&&!t)return"";const its=items.filter(it=>it.k===k&&(!t||(it.n+" "+it.note+" "+it.s).toLowerCase().includes(t)));if(!its.length)return"";
+      return `<div class="grp"><h3>${shape(C.s,C.c,k,26)}${esc(C.n)}</h3>${its.map(it=>`<div class="row" tabindex="0" role="button" data-code="${esc(it.code)}"><span class="no">${esc(it.code)}</span><span><span class="nm">${esc(it.n)}</span><span class="nt">${esc(it.note)}</span>${it.u?`<a class="rl" href="${esc(it.u)}" target="_blank" rel="noopener noreferrer">${esc(it.ul||"Website")} ↗</a>`:""}</span><span class="dt">${esc(it.dt)}</span></div>`).join("")}</div>`}).join("");
+    list.innerHTML=out||'<p class="empty">No places to show. Switch categories on in the legend or change the search.</p>'}
+  render();q.addEventListener("input",render);
+  const go=code=>{const m=markers[code];if(!m)return;const k=code.split(".")[0],b=lg.querySelector(`input[data-k="${k}"]`);if(b&&!b.checked){b.checked=true;setVis(k,true)}
+    document.getElementById("map").scrollIntoView({behavior:"smooth",block:"center"});map.flyTo(m.getLatLng(),Math.max(map.getZoom(),13),{duration:.8});setTimeout(()=>m.openPopup(),850)};
+  list.addEventListener("click",e=>{if(e.target.closest("a"))return;const r=e.target.closest(".row");if(r)go(r.dataset.code)});
+  list.addEventListener("keydown",e=>{if(e.target.closest("a"))return;const r=e.target.closest(".row");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();go(r.dataset.code)}});
+}).catch(()=>{document.getElementById("map").innerHTML='<p style="padding:20px">The map data didn’t load. Reload the page to try again.</p>'});
+document.getElementById("presets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;
+  if(v==="top"){if(window.__only){window.__only(["9","10","11","fs"])}map.flyToBounds(VIEWS.w400,{duration:.8});return}
+  if(v==="everything"){if(window.__all){window.__all(true)}return}
+  map.flyToBounds(VIEWS[v],{duration:.8})});
+}
+</script>
+</body>
+</html>
