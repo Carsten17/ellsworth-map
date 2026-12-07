@@ -1,6 +1,6 @@
 # Ellsworth Area Map
 
-Interactive map of Ellsworth AFB and everything within 400 miles: base services, medical, neighborhoods, food, nightlife, parks, hiking, fishing, hunting land, skiing, casinos, sports and history. Each point has a fact-only description, a website link and the drive time from the main gate.
+Interactive map of Ellsworth AFB and everything within 400 miles: base services, medical, neighborhoods, restaurants, nightlife, parks, hiking, fishing, hunting land, waterfowl hunting areas, skiing, casinos, sports and history (358 places in 15 categories, last updated 7 December 2026). Each point has a fact-only description, a website link and the drive time from the main gate.
 
 **Open the map:** https://carsten17.github.io/ellsworth-map/
 

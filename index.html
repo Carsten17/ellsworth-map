@@ -10,7 +10,7 @@
 <style>
 /* VOICE: practical field reference for a family PCS move; calm, exact.
    IDEA: an aviation sectional chart centred on Ellsworth: range rings, magenta runway zones, highway shields, public land tinted.
-   PICTURE: the live map itself: 260 numbered places across 14 categories out to a 400-mile ring, skiing, hunting and fishing first.
+   PICTURE: the live map itself: 358 numbered places across 15 categories out to a 400-mile ring, skiing, hunting and fishing first.
    COLOUR and TYPE: prairie sage land, forest-land green, lake blue, highway brown, sectional magenta; Barlow Condensed + Barlow.
    LAYOUT: modest title, map first with presets, legend toggles beside or under it, then a searchable place list and notes. */
 :root{color-scheme:light dark;--bg:light-dark(#f4f3ec,#141816);--ink:light-dark(#1e2420,#e7ebe6);--mut:light-dark(#5b645d,#a3ada5);--land:light-dark(#ebecdf,#1c221e);--line:light-dark(#d6d9cc,#2c342f);--card:light-dark(#fffefa,#1b201d);--water:light-dark(#9ec8e6,#27506f);--road:light-dark(#8a7660,#9a8a76);--intr:light-dark(#9c3b2b,#d4705c);--park:light-dark(#a9cc92,#2f4f38);--parkl:light-dark(#3f6b2e,#8fc07a);--fs:light-dark(#cfe0bd,#22302a);--mag:light-dark(#b0237e,#e06ab4);--baseF:light-dark(#c9d7ee,#25344d);--baseS:light-dark(#2b56a8,#7fa4e8)}
@@ -29,7 +29,7 @@ button:focus-visible,input:focus-visible,.row:focus-visible{outline:3px solid va
 <style>.top{padding-bottom:10px}.top h1{font-size:clamp(32px,5vw,48px)}.top p{margin:6px 0 0;color:var(--mut);max-width:70ch}</style>
 <header class="band top"><div class="wrap">
 <h1>Ellsworth AFB and 400 miles around it</h1>
-<p>Skiing, hunting and fishing out to 400 miles, plus the base, neighborhoods, food, parks, hiking, casinos, arenas and history close to home. Tap any symbol for a short fact-only description, a link to its website and the drive time from the main gate.</p>
+<p>Skiing, hunting, waterfowl areas and fishing out to 400 miles, plus the base, neighborhoods, restaurants, nightlife, parks, hiking, casinos, arenas and history close to home. Tap any symbol for a short fact-only description, a link to its website and the drive time from the main gate.</p>
 </div></header>
 
 <style>
@@ -69,11 +69,11 @@ button:focus-visible,input:focus-visible,.row:focus-visible{outline:3px solid va
 </style>
 <section class="band" style="padding-top:0"><div class="wrap stage">
 <div>
-<div id="map" role="region" aria-label="Interactive map of the area within 100 miles of Ellsworth AFB"></div>
+<div id="map" role="region" aria-label="Interactive map of the area within 400 miles of Ellsworth AFB"></div>
 <div class="presets" id="presets">
 <button class="top" data-v="top">Show skiing, hunting and fishing only</button><button data-v="everything">Show everything</button>
 <span class="pl">Near the base</span>
-<button data-v="base">Base and Box Elder</button><button data-v="rc">Rapid City</button><button data-v="north">Deadwood and Spearfish</button><button data-v="south">Custer and Rushmore</button><button data-v="bad">Badlands</button><button data-v="all">100-mile area</button>
+<button data-v="base">Base and Box Elder</button><button data-v="rc">Rapid City</button><button data-v="dt">Downtown Rapid City</button><button data-v="north">Deadwood and Spearfish</button><button data-v="south">Custer and Rushmore</button><button data-v="bad">Badlands</button><button data-v="all">100-mile area</button>
 <span class="pl">Farther out</span>
 <button data-v="co">Colorado ski country</button><button data-v="jh">Jackson and Yellowstone</button><button data-v="bh">Bighorns and Cody</button><button data-v="mo">Missouri River lakes</button><button data-v="nd">North Dakota</button><button data-v="w400">400-mile area</button>
 </div>
@@ -109,18 +109,19 @@ h2.sec{font-size:32px;margin-bottom:10px}.empty{color:var(--mut)}
 <h2 class="sec">What the map can and can't tell you</h2>
 <div class="notes">
 <div><h3>Licenses outside South Dakota</h3><p>As active duty stationed in South Dakota you buy resident hunting and fishing licenses there. In Wyoming, Montana, North Dakota, Nebraska, Colorado and Minnesota you buy nonresident licenses, and many big-game tags go by draw with spring deadlines. Yellowstone fishing needs a park permit instead of a state license.</p><p>Wyoming requires nonresidents to hire a guide (or go with a qualified resident) to hunt big game in designated wilderness.</p></div>
-<div><h3>Public land</h3><p>Light green is national forest and national grassland land (Forest Service data): public, and generally open to hunting in season. Wildlife refuges allow hunting only in set areas and seasons. BLM land, state land, walk-in areas and closures aren't shaded, so check each state's hunting maps before you go.</p></div>
-<div><h3>Skiing</h3><p>Ski areas on the map were checked in December 2026. Huff Hills' long-term future is uncertain, and Sleeping Giant did not open in 2025–26: check both before going. Vail Resorts' Epic Military Pass covers active duty and dependents at Vail, Beaver Creek, Breckenridge and Keystone. Colorado resorts are 6–11 hours away, so most are trip destinations, not day trips.</p></div>
+<div><h3>Public land</h3><p>Light green is national forest and national grassland land (Forest Service data): public, and generally open to hunting in season. Wildlife refuges allow hunting only in set areas and seasons; the ones with waterfowl hunting are in the Waterfowl hunting layer. BLM land, state land, walk-in areas and closures aren't shaded, so check each state's hunting maps before you go.</p></div>
+<div><h3>Skiing</h3><p>Ski areas were checked in December 2026. Lift, trail and vertical figures come from each area's own site and OnTheSnow. Terry Peak is the only lift-served skiing within a day trip; Sleeping Giant has no skiing in 2026–27, and Deer Mountain near Lead is now a private ski community.</p><p>Passes: the Indy Pass covers Terry Peak (blackout dates on the base pass), Antelope Butte, Red Lodge, Great Bear, Huff Hills, Bottineau, Thrill Hills, Andes Tower Hills, Snow King, White Pine, Loveland, Howelsen Hill, Echo, Granby Ranch and Sunlight. Vail Resorts' Epic Military Pass covers active duty and dependents at Vail, Beaver Creek, Breckenridge and Keystone. Colorado resorts are 8 to 12 hours away, so they are trip destinations, not day trips.</p></div>
+<div><h3>Waterfowl hunting</h3><p>Stationed in South Dakota you hunt as a resident: a combination or small game license, the state Migratory Bird Certification and, from age 16, the Federal Waterfowl (Duck) Stamp. Shooting hours run from a half hour before sunrise to sunset, with nontoxic shot only. Seasons are set each spring; check the current handbook.</p><p>Ellsworth is in the High Plains duck zone (2025 season: 11 October to 15 January). In 2025 a resident-only August Canada goose season (16 to 31 August) covered Meade County south of SD-34 and Pennington County west of the Cheyenne River. State waterfowl refuges, including Shadehill Reservoir and stretches of Lake Oahe and Lake Sharpe, are closed to waterfowl hunting. Federal waterfowl production areas are open under state rules. Outside South Dakota you need that state's nonresident license.</p></div>
 <div><h3>Distances and drive times</h3><p>Rings show 25, 50, 100, 200, 300 and 400 miles in a straight line from the main gate. Drive times use the fastest summer road route with no traffic, weather or closures. In winter, Yellowstone's interior roads and the Beartooth Highway close, and mountain passes can be slow. Check 511 for each state.</p></div>
 <div><h3>Runway safety zones and neighborhoods</h3><p>The magenta boxes are standard Air Force sizes off each end of runway 13/31, not the official map; noise zones aren't shown. Get the AICUZ map from the Housing Office, 605-385-2570. The dashed rural Box Elder area is an approximate outline.</p></div>
-<div><h3>Sources</h3><p>Places located with OpenStreetMap and the U.S. Census Bureau geocoder, Dec 2026. Roads, parks, lakes, state, county and town lines from Census TIGER/Line 2024 and Natural Earth. Public forest and grassland from the U.S. Forest Service. Drive times from OSRM on OpenStreetMap data.</p></div>
+<div><h3>Sources</h3><p>Places located with OpenStreetMap and the U.S. Census Bureau geocoder, Dec 2026. Roads, parks, lakes, state, county and town lines from Census TIGER/Line 2024 and Natural Earth. Public forest and grassland from the U.S. Forest Service. Drive times from OSRM on OpenStreetMap data. Restaurants and nightlife were checked in Dec 2026 against the Visit Rapid City and Black Hills &amp; Badlands directories and each place's own site. Waterfowl areas come from the U.S. Fish and Wildlife Service, South Dakota Game, Fish and Parks, Wyoming Game and Fish and Nebraska Game and Parks.</p></div>
 </div>
 </div></section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const CATS={1:{n:"Base and travel",c:"#2b56a8",s:"square"},2:{n:"Medical and emergency",c:"#d32f2f",s:"cross"},3:{n:"Neighborhoods",c:"#c79100",s:"hex"},4:{n:"Restaurants",c:"#e8650a",s:"diamond"},5:{n:"Nightlife",c:"#7b3fbf",s:"star"},6:{n:"Parks and scenic drives",c:"#2e7d32",s:"tri"},7:{n:"Sights and kids",c:"#8d5a2b",s:"circle"},8:{n:"Hiking",c:"#00796b",s:"pent"},9:{n:"Fishing and lakes",c:"#1e88e5",s:"drop"},10:{n:"Hunting and public land",c:"#6b7a1a",s:"invtri"},11:{n:"Skiing and winter",c:"#0097a7",s:"oct"},12:{n:"Casinos",c:"#c2185b",s:"square"},13:{n:"Arenas and sports",c:"#455a64",s:"circle"},14:{n:"History and museums",c:"#7b1f2b",s:"shield"}};
+const CATS={1:{n:"Base and travel",c:"#2b56a8",s:"square"},2:{n:"Medical and emergency",c:"#d32f2f",s:"cross"},3:{n:"Neighborhoods",c:"#c79100",s:"hex"},4:{n:"Restaurants",c:"#e8650a",s:"diamond"},5:{n:"Nightlife",c:"#7b3fbf",s:"star"},6:{n:"Parks and scenic drives",c:"#2e7d32",s:"tri"},7:{n:"Sights and kids",c:"#8d5a2b",s:"circle"},8:{n:"Hiking",c:"#00796b",s:"pent"},9:{n:"Fishing and lakes",c:"#1e88e5",s:"drop"},10:{n:"Hunting and public land",c:"#6b7a1a",s:"invtri"},11:{n:"Skiing and winter",c:"#0097a7",s:"oct"},12:{n:"Casinos",c:"#c2185b",s:"square"},13:{n:"Arenas and sports",c:"#455a64",s:"circle"},14:{n:"History and museums",c:"#7b1f2b",s:"shield"},15:{n:"Waterfowl hunting",c:"#1f2a44",s:"pill"}};
 const NB=[
 {i:1,n:"Box Elder (town)",k:"Box Elder",note:"Fenced town yards ~$1,950–$2,150. Minutes to the gate. Douglas schools. City water tested clean for PFAS. Parts sit in today's noise band.",cm:"0–5 min",d:"A city that grew up around the base's main gate, in Pennington and Meade counties. Fenced town yards rent for about $1,950 to $2,150. Douglas School District. City water has tested clean for PFAS. Parts of town lie in today's aircraft noise band.",u:"https://www.boxelder.us/",ul:"City of Box Elder"},
 {i:2,n:"Rural Box Elder (approximate)",k:"rural",note:"Houses on 5–12 acres; rents seen $2,295–$3,000. Private wells near the base need a PFAS answer. Gravel roads plowed after paved. School district: Douglas or New Underwood.",cm:"10–15 min",d:"Unincorporated land around Box Elder (outline is approximate). Houses on 5 to 12 acres; rents seen from $2,295 to $3,000. Private wells near the base need a PFAS answer. Gravel roads are plowed after paved ones. Schools: Douglas or New Underwood districts.",u:"https://www.dsdk12.net/",ul:"Douglas School District"},
@@ -129,7 +130,7 @@ const NB=[
 {i:5,n:"Black Hawk",k:"Blackhawk",note:"Meade County. More forest, snow and wildfire risk; no zoning near the base in Meade County.",cm:"20–30 min",d:"An unincorporated community in Meade County along I-90 northwest of Rapid City. More forest, more snow and higher wildfire risk; Meade County has no zoning near the base.",u:"https://www.meadecounty.org/",ul:"Meade County"},
 {i:6,n:"Summerset",k:"Summerset",note:"Meade County, along I-90. Meade School District.",cm:"20–30 min",d:"A city in Meade County along I-90, incorporated in 2005; 2,972 people in 2020. Meade School District.",u:"https://summerset.us/",ul:"City of Summerset"},
 {i:7,n:"Piedmont",k:"Piedmont",note:"Scenic acreage, mostly for sale; rentals scarce. Wildfire, deeper snow, mountain lions.",cm:"20–35 min",d:"A town in Meade County at the foothills along I-90. Scenic acreage, mostly for sale; rentals are scarce. Wildfire risk, deeper snow and mountain lions.",u:"https://www.meadecounty.org/",ul:"Meade County"}];
-const VIEWS={base:[[44.095,-103.16],[44.19,-102.99]],rc:[[44.03,-103.31],[44.13,-103.14]],north:[[44.3,-103.95],[44.52,-103.36]],south:[[43.7,-103.7],[43.98,-103.3]],bad:[[43.68,-102.45],[44.02,-101.85]],all:[[42.66,-105.1],[45.6,-101.05]],co:[[39.05,-107.45],[40.9,-105.2]],jh:[[43.3,-111.2],[44.95,-109.6]],bh:[[43.9,-109.7],[45.5,-106.6]],mo:[[43.3,-101.7],[46.1,-98.6]],nd:[[46.1,-104.4],[49.05,-96.7]],w400:[[38.3,-112.3],[50.0,-93.9]]};
+const VIEWS={base:[[44.095,-103.16],[44.19,-102.99]],rc:[[44.03,-103.31],[44.13,-103.14]],dt:[[44.0783,-103.2335],[44.0827,-103.2215]],north:[[44.3,-103.95],[44.52,-103.36]],south:[[43.7,-103.7],[43.98,-103.3]],bad:[[43.68,-102.45],[44.02,-101.85]],all:[[42.66,-105.1],[45.6,-101.05]],co:[[39.05,-107.45],[40.9,-105.2]],jh:[[43.3,-111.2],[44.95,-109.6]],bh:[[43.9,-109.7],[45.5,-106.6]],mo:[[43.3,-101.7],[46.1,-98.6]],nd:[[46.1,-104.4],[49.05,-96.7]],w400:[[38.3,-112.3],[50.0,-93.9]]};
 const fmt=m=>m<60?m+" min":Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const poly=(n,h,r0,rot,sq)=>{const p=[];for(let k=0;k<n;k++){const a=rot+2*Math.PI*k/n;p.push((h+r0*Math.cos(a)).toFixed(1)+","+(h+r0*Math.sin(a)*(sq||1)).toFixed(1))}return p.join(" ")};
@@ -143,6 +144,7 @@ function shape(s,c,label,sz){
   else if(s==="hex")g=`<polygon points="${poly(6,h,h-1.5,0)}" ${st}/>`;
   else if(s==="pent"){g=`<polygon points="${poly(5,h,h-1,-Math.PI/2)}" ${st}/>`;ty=h+2}
   else if(s==="oct")g=`<polygon points="${poly(8,h,h-1,Math.PI/8)}" ${st}/>`;
+  else if(s==="pill")g=`<rect x="1" y="${h-8.5}" width="${sz-2}" height="17" rx="8.5" ${st}/>`;
   else if(s==="drop"){g=`<path d="M${h} 1 C${h+6} ${h-3} ${sz-2} ${h+1} ${sz-2} ${h+3} A${h-2} ${h-2} 0 0 1 2 ${h+3} C2 ${h+1} ${h-6} ${h-3} ${h} 1Z" ${st}/>`;ty=h+3}
   else if(s==="shield"){g=`<path d="M2 2 H${sz-2} V${h} C${sz-2} ${sz-6} ${h+4} ${sz-2} ${h} ${sz-1} C${h-4} ${sz-2} 2 ${sz-6} 2 ${h} Z" ${st}/>`;ty=h}
   else if(s==="cross"){const a=sz*.3,b=sz-a;g=`<polygon points="${a},1 ${b},1 ${b},${a} ${sz-1},${a} ${sz-1},${b} ${b},${b} ${b},${sz-1} ${a},${sz-1} ${a},${b} 1,${b} 1,${a} ${a},${a}" ${st}/>`}
@@ -150,7 +152,7 @@ function shape(s,c,label,sz){
   const t=label?`<text x="${h}" y="${ty}" text-anchor="middle" dominant-baseline="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="${String(label).length>1?10.5:12}" fill="#fff">${esc(label)}</text>`:"";
   return `<svg class="sym" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true">${g}${t}</svg>`;
 }
-const big=c=>["star","tri","invtri","pent","drop","shield"].includes(CATS[c].s);
+const big=c=>["star","tri","invtri","pent","drop","shield","pill"].includes(CATS[c].s);
 const icon=(c,i)=>{const C=CATS[c],sz=big(c)?30:26;return L.divIcon({className:"mk",html:shape(C.s,C.c,String(i),sz),iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],popupAnchor:[0,-sz/2]})};
 const map=L.map("map",{zoomSnap:.25}).fitBounds(VIEWS.w400);
 map.attributionControl.setPrefix(false).addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, U.S. Census Bureau, USDA Forest Service, Natural Earth');
@@ -219,7 +221,7 @@ Promise.all([fetch("data/geom.json").then(r=>r.json()),fetch("data/points.json")
   list.addEventListener("keydown",e=>{if(e.target.closest("a"))return;const r=e.target.closest(".row");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();go(r.dataset.code)}});
 }).catch(()=>{document.getElementById("map").innerHTML='<p style="padding:20px">The map data didn’t load. Reload the page to try again.</p>'});
 document.getElementById("presets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;
-  if(v==="top"){if(window.__only){window.__only(["9","10","11","fs"])}map.flyToBounds(VIEWS.w400,{duration:.8});return}
+  if(v==="top"){if(window.__only){window.__only(["9","10","11","15","fs"])}map.flyToBounds(VIEWS.w400,{duration:.8});return}
   if(v==="everything"){if(window.__all){window.__all(true)}return}
   map.flyToBounds(VIEWS[v],{duration:.8})});
 }
